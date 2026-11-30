@@ -105,11 +105,18 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+Install the main dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
+
+For development and testing, install the development dependencies:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
 
 ## Database Setup
 

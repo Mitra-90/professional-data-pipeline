@@ -1,4 +1,4 @@
-from src.main import validate_post
+from src.validation import validate_post, clean_post
 
 
 def test_valid_post():

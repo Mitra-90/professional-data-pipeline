@@ -1,6 +1,6 @@
 import csv
 
-from src.main import save_valid_posts
+from src.csv_handler import save_valid_posts, save_invalid_posts
 
 
 def test_save_valid_posts(tmp_path):
@@ -22,16 +22,13 @@ def test_save_valid_posts(tmp_path):
         rows = list(reader)
 
     assert reader.fieldnames == ["userId", "id", "title", "body"]
-
     assert len(rows) == 1
-
     assert rows[0]["id"] == "1"
     assert rows[0]["title"] == "Test title"
     assert rows[0]["body"] == "Test body"
 
-def test_save_invalid_posts(tmp_path):
-    from src.main import save_invalid_posts
 
+def test_save_invalid_posts(tmp_path):
     records = [
         {
             "post": {
@@ -51,17 +48,13 @@ def test_save_invalid_posts(tmp_path):
         rows = list(reader)
 
     assert reader.fieldnames == ["id", "title", "errors"]
-
     assert len(rows) == 1
-
     assert rows[0]["id"] == "5"
     assert rows[0]["title"] == "Invalid post"
-
     assert rows[0]["errors"] == "Invalid userId type; Missing body"
 
-def test_save_invalid_posts_with_non_dict_data(tmp_path):
-    from src.main import save_invalid_posts
 
+def test_save_invalid_posts_with_non_dict_data(tmp_path):
     records = [
         {
             "post": "invalid data",
@@ -82,6 +75,7 @@ def test_save_invalid_posts_with_non_dict_data(tmp_path):
     assert rows[0]["title"] == ""
     assert rows[0]["errors"] == "Record is not a dictionary"
 
+
 def test_save_valid_posts_with_empty_list(tmp_path):
     file_path = tmp_path / "empty_posts.csv"
 
@@ -93,3 +87,4 @@ def test_save_valid_posts_with_empty_list(tmp_path):
 
     assert reader.fieldnames == ["userId", "id", "title", "body"]
     assert rows == []
+

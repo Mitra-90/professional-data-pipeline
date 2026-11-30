@@ -1,92 +1,21 @@
-from src.config import API_URL, VALID_CSV_PATH, INVALID_CSV_PATH
-import csv
-import requests
 import logging
+
 import psycopg
+import requests
 
+from src.config import API_URL, VALID_CSV_PATH, INVALID_CSV_PATH
 from src.database import save_posts
-
-def fetch_posts(url):
-    response = requests.get(url, timeout=10)
-    response.raise_for_status()
-
-    return response.json()
-
-def validate_post(post):
-    errors = []
-
-    if not isinstance(post, dict):
-        return ["Record is not a dictionary"]
-
-    if "id" not in post:
-        errors.append("Missing id")
-    elif type(post["id"]) is not int:
-        errors.append("Invalid id type")
-
-    if "userId" not in post:
-        errors.append("Missing userId")
-    elif type(post["userId"]) is not int:
-        errors.append("Invalid userId type")
-
-    if "title" not in post:
-        errors.append("Missing title")
-    elif not isinstance(post["title"], str):
-        errors.append("Invalid title type")
-
-    if "body" not in post:
-        errors.append("Missing body")
-    elif not isinstance(post["body"], str):
-        errors.append("Invalid body type")
-
-    return errors
-
-
-def clean_post(post):
-    post["title"] = post["title"].strip()
-    post["body"] = post["body"].strip()
-
-    return post
-
-
-def save_valid_posts(posts, filename):
-    with open(filename, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=["userId", "id", "title", "body"]
-        )
-
-        writer.writeheader()
-        writer.writerows(posts)
-
-
-def save_invalid_posts(records, filename):
-    with open(filename, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=["id", "title", "errors"]
-        )
-
-        writer.writeheader()
-
-        for record in records:
-            post = record["post"]
-
-            if not isinstance(post, dict):
-                post = {}
-
-            writer.writerow({
-                "id": post.get("id"),
-                "title": post.get("title"),
-                "errors": "; ".join(record["errors"])
-            })
+from src.api import fetch_posts
+from src.validation import validate_post, clean_post
+from src.csv_handler import save_valid_posts, save_invalid_posts
 
 
 def run_pipeline(
-        url=API_URL,
-        valid_csv=VALID_CSV_PATH,
-        invalid_csv=INVALID_CSV_PATH,
-        fetch_function=fetch_posts,
-        save_function=save_posts
+    url=API_URL,
+    valid_csv=VALID_CSV_PATH,
+    invalid_csv=INVALID_CSV_PATH,
+    fetch_function=fetch_posts,
+    save_function=save_posts
 ):
     logging.basicConfig(
         filename="logs/pipeline.log",
@@ -96,7 +25,6 @@ def run_pipeline(
     )
 
     logging.info("Pipeline started")
-
 
     try:
         posts = fetch_function(url)
@@ -137,17 +65,13 @@ def run_pipeline(
                 "%s invalid records detected",
                 len(invalid_records)
             )
-         # Export CSV reports
-        save_valid_posts(valid_posts, valid_csv)
 
+        save_valid_posts(valid_posts, valid_csv)
         save_invalid_posts(invalid_records, invalid_csv)
 
         logging.info("CSV export completed successfully")
-
         print("CSV reports exported successfully!")
 
-
-        # Save valid records to PostgreSQL
         saved_count = save_function(valid_posts)
 
         logging.info(
@@ -157,20 +81,19 @@ def run_pipeline(
 
         print("Posts saved to PostgreSQL:", saved_count)
 
-       
         logging.info("Pipeline completed successfully")
 
     except requests.exceptions.Timeout:
         logging.exception("API request timed out")
         print("API request timed out")
 
-    except requests.exceptions.HTTPError as e:
+    except requests.exceptions.HTTPError as error:
         logging.exception("HTTP error")
-        print("HTTP error:", e)
+        print("HTTP error:", error)
 
-    except requests.exceptions.RequestException as e:
+    except requests.exceptions.RequestException as error:
         logging.exception("API request failed")
-        print("Request error:", e)
+        print("Request error:", error)
 
     except psycopg.Error:
         logging.exception("Database operation failed")

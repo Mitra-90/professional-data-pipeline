@@ -3,12 +3,13 @@ import logging
 import psycopg
 import requests
 
-from src.config import API_URL, VALID_CSV_PATH, INVALID_CSV_PATH
-from src.database import save_posts
 from src.api import fetch_posts
-from src.validation import validate_post, clean_post
-from src.csv_handler import save_valid_posts, save_invalid_posts
+from src.config import API_URL, INVALID_CSV_PATH, VALID_CSV_PATH
+from src.csv_handler import save_invalid_posts, save_valid_posts
+from src.database import save_posts
+from src.validation import clean_post, validate_post
 
+logger = logging.getLogger(__name__)
 
 def run_pipeline(
     url=API_URL,
@@ -24,12 +25,12 @@ def run_pipeline(
         encoding="utf-8"
     )
 
-    logging.info("Pipeline started")
+    logger.info("Pipeline started")
 
     try:
         posts = fetch_function(url)
 
-        logging.info(
+        logger.info(
             "Successfully fetched %s posts from API",
             len(posts)
         )
@@ -54,14 +55,14 @@ def run_pipeline(
         print("Valid Posts:", len(valid_posts))
         print("Invalid Posts:", len(invalid_records))
 
-        logging.info(
+        logger.info(
             "Validation completed: %s valid, %s invalid",
             len(valid_posts),
             len(invalid_records)
         )
 
         if invalid_records:
-            logging.warning(
+            logger.warning(
                 "%s invalid records detected",
                 len(invalid_records)
             )
@@ -69,38 +70,38 @@ def run_pipeline(
         save_valid_posts(valid_posts, valid_csv)
         save_invalid_posts(invalid_records, invalid_csv)
 
-        logging.info("CSV export completed successfully")
+        logger.info("CSV export completed successfully")
         print("CSV reports exported successfully!")
 
         saved_count = save_function(valid_posts)
 
-        logging.info(
+        logger.info(
             "Successfully saved %s posts to PostgreSQL",
             saved_count
         )
 
         print("Posts saved to PostgreSQL:", saved_count)
 
-        logging.info("Pipeline completed successfully")
+        logger.info("Pipeline completed successfully")
 
     except requests.exceptions.Timeout:
-        logging.exception("API request timed out")
+        logger.exception("API request timed out")
         print("API request timed out")
 
     except requests.exceptions.HTTPError as error:
-        logging.exception("HTTP error")
+        logger.exception("HTTP error")
         print("HTTP error:", error)
 
     except requests.exceptions.RequestException as error:
-        logging.exception("API request failed")
+        logger.exception("API request failed")
         print("Request error:", error)
 
     except psycopg.Error:
-        logging.exception("Database operation failed")
+        logger.exception("Database operation failed")
         print("Database operation failed. Check pipeline.log")
 
     except Exception:
-        logging.exception("Unexpected pipeline error")
+        logger.exception("Unexpected pipeline error")
         print("Unexpected error. Check pipeline.log")
 
 

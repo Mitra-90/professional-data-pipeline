@@ -1,4 +1,4 @@
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
@@ -46,15 +46,13 @@ def test_fetch_posts_http_error():
     with patch(
         "src.api.requests.get",
         return_value=mock_response
-    ):
-        with pytest.raises(requests.exceptions.HTTPError):
-            fetch_posts("https://example.com/posts")
+    ), pytest.raises(requests.exceptions.HTTPError):
+        fetch_posts("https://example.com/posts")
 
 
 def test_fetch_posts_timeout():
     with patch(
         "src.api.requests.get",
         side_effect=requests.exceptions.Timeout("Request timed out")
-    ):
-        with pytest.raises(requests.exceptions.Timeout):
-            fetch_posts("https://example.com/posts")
+    ), pytest.raises(requests.exceptions.Timeout):
+        fetch_posts("https://example.com/posts")

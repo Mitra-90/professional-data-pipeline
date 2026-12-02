@@ -1,4 +1,5 @@
 import os
+
 import psycopg
 from dotenv import load_dotenv
 
@@ -29,19 +30,18 @@ def save_posts(posts):
             body = EXCLUDED.body
     """
 
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            cursor.executemany(
-                query,
-                [
-                    (
-                        post["id"],
-                        post["userId"],
-                        post["title"],
-                        post["body"]
-                    )
-                    for post in posts
-                ]
-            )
+    with get_connection() as connection, connection.cursor() as cursor:
+        cursor.executemany(
+            query,
+            [
+                (
+                    post["id"],
+                    post["userId"],
+                    post["title"],
+                    post["body"]
+                )
+                for post in posts
+            ]
+        )
 
     return len(posts)

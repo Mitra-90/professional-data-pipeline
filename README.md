@@ -183,14 +183,29 @@ The pipeline generates:
 
 Generated files are excluded from Git tracking.
 
-## Run Tests
+## Testing
 
-Run the complete test suite:
+Run the complete test suite using pytest:
 
 ```bash
 pytest -v
 ```
 
+## Code Quality
+
+This project uses Ruff for linting and code quality checks.
+
+Run Ruff to check the code:
+
+```bash
+ruff check .
+```
+
+To automatically fix supported issues:
+
+```bash
+ruff check . --fix
+```
 Tests cover validation, API behavior, CSV export, database operations, configuration, and pipeline execution.
 
 ## Current Status

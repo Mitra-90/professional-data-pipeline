@@ -1,6 +1,6 @@
 import csv
 
-from src.csv_handler import save_valid_posts, save_invalid_posts
+from src.csv_handler import save_invalid_posts, save_valid_posts
 
 
 def test_save_valid_posts(tmp_path):

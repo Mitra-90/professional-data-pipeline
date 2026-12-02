@@ -1,8 +1,7 @@
-import pytest
+from unittest.mock import MagicMock, patch
+
 import psycopg
-
-
-from unittest.mock import patch, MagicMock
+import pytest
 
 from src.database import save_posts
 
@@ -54,6 +53,5 @@ def test_save_posts_database_error():
     with patch(
         "src.database.get_connection",
         side_effect=psycopg.OperationalError("Database connection failed")
-    ):
-        with pytest.raises(psycopg.OperationalError):
-            save_posts(posts)
+    ), pytest.raises(psycopg.OperationalError):
+        save_posts(posts)

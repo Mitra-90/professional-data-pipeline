@@ -1,4 +1,4 @@
-from src.validation import validate_post, clean_post
+from src.validation import clean_post, validate_post
 
 
 def test_valid_post():
@@ -26,7 +26,6 @@ def test_invalid_post():
 
     assert len(errors) > 0
 
-from src.main import validate_post, clean_post
 
 
 def test_clean_post():

@@ -55,8 +55,9 @@ def test_pipeline_successfully(tmp_path):
     assert len(invalid_rows) == 1
     assert "Invalid body type" in invalid_rows[0]["errors"]
 
-import requests
 from unittest.mock import Mock
+
+import requests
 
 
 def test_pipeline_api_timeout(tmp_path):

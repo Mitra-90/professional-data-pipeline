@@ -28,7 +28,9 @@ def validate_post(post):
 
 
 def clean_post(post):
-    post["title"] = post["title"].strip()
-    post["body"] = post["body"].strip()
+    cleaned_post = post.copy()
 
-    return post
+    cleaned_post["title"] = post["title"].strip()
+    cleaned_post["body"] = post["body"].strip()
+
+    return cleaned_post

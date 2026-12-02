@@ -103,3 +103,21 @@ def test_multiple_validation_errors():
     assert "Invalid userId type" in errors
     assert "Invalid title type" in errors
     assert "Invalid body type" in errors
+
+def test_clean_post_does_not_modify_original():
+    post = {
+        "userId": 1,
+        "id": 1,
+        "title": "  Test title  ",
+        "body": "  Test body  "
+    }
+
+    original_post = post.copy()
+
+    cleaned_post = clean_post(post)
+
+    assert cleaned_post["title"] == "Test title"
+    assert cleaned_post["body"] == "Test body"
+
+    assert post == original_post
+    assert cleaned_post is not post

@@ -1,3 +1,4 @@
+import csv
 import logging
 
 import psycopg
@@ -11,6 +12,7 @@ from src.validation import clean_post, validate_post
 
 logger = logging.getLogger(__name__)
 
+
 def run_pipeline(
     url=API_URL,
     valid_csv=VALID_CSV_PATH,
@@ -18,12 +20,12 @@ def run_pipeline(
     fetch_function=fetch_posts,
     save_function=save_posts
 ):
-    logging.basicConfig(
-        filename="logs/pipeline.log",
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)s | %(message)s",
-        encoding="utf-8"
-    )
+    result = {
+        "success": False,
+        "csv_saved": False,
+        "database_saved": False,
+        "error": None
+    }
 
     logger.info("Pipeline started")
 
@@ -70,10 +72,14 @@ def run_pipeline(
         save_valid_posts(valid_posts, valid_csv)
         save_invalid_posts(invalid_records, invalid_csv)
 
+        result["csv_saved"] = True
+
         logger.info("CSV export completed successfully")
         print("CSV reports exported successfully!")
 
         saved_count = save_function(valid_posts)
+
+        result["database_saved"] = True
 
         logger.info(
             "Successfully saved %s posts to PostgreSQL",
@@ -82,30 +88,55 @@ def run_pipeline(
 
         print("Posts saved to PostgreSQL:", saved_count)
 
+        result["success"] = True
+
         logger.info("Pipeline completed successfully")
+
+        return result
 
     except requests.exceptions.Timeout:
         logger.exception("API request timed out")
         print("API request timed out")
+        result["error"] = "api_timeout"
+        return result
 
     except requests.exceptions.HTTPError as error:
         logger.exception("HTTP error")
         print("HTTP error:", error)
+        result["error"] = "http_error"
+        return result
 
     except requests.exceptions.RequestException as error:
         logger.exception("API request failed")
         print("Request error:", error)
-
+        result["error"] = "api_request_error"
+        return result
+    except (OSError, csv.Error):
+        logger.exception("CSV file operation failed")
+        print("CSV file operation failed. Check pipeline.log")
+        result["error"] = "csv_error"
+        return result
     except psycopg.Error:
         logger.exception("Database operation failed")
         print("Database operation failed. Check pipeline.log")
+        result["error"] = "database_error"
+        return result
 
     except Exception:
         logger.exception("Unexpected pipeline error")
         print("Unexpected error. Check pipeline.log")
+        result["error"] = "unexpected_error"
+        return result
 
 
 def main():
+    logging.basicConfig(
+        filename="logs/pipeline.log",
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(message)s",
+        encoding="utf-8"
+    )
+
     run_pipeline()
 
 
